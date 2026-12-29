@@ -1,5 +1,8 @@
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import { Image } from "@/components/ui/image";
+import { useState } from "react";
+import { Link } from "@tanstack/react-router";
+import ProductImage from "@/components/site/ProductImage";
+import { productImages } from "@/lib/productImages";
 import { useSite } from "@/lib/SiteContext";
 
 const AVAILABILITY = {
@@ -11,21 +14,37 @@ const AVAILABILITY = {
 
 export default function ProductDetailDialog({ product, open, onOpenChange }) {
   const site = useSite();
+  const [selected, setSelected] = useState({ id: null, index: 0 });
   if (!product) return null;
+  const photos = productImages(product);
+  const index = selected.id === product.id && selected.index < photos.length ? selected.index : 0;
   const availability = AVAILABILITY[product.availability] || AVAILABILITY.in_stock;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
-        className="max-h-[92vh] overflow-y-auto border-0 p-0 sm:max-w-3xl"
+        className="max-h-[92dvh] w-[calc(100%-16px)] gap-0 overflow-y-auto border-0 p-0 sm:max-w-3xl"
         style={{ backgroundColor: "var(--brand-surface)", borderRadius: 0 }}
       >
         <div className="grid md:grid-cols-2">
-          <div className="relative aspect-square bg-black md:aspect-auto md:min-h-[420px]">
-            <Image src={product.image_url} alt={product.name} className="h-full w-full object-cover" fittingType="fill" />
+          <div className="min-w-0 bg-[#0b0b0c]">
+            <div className="relative aspect-[4/3] w-full md:aspect-square">
+              <ProductImage src={photos[index]} category={product.category} alt={product.name} className="absolute inset-0 h-full w-full object-contain" />
+            </div>
+            {photos.length > 1 ? (
+              <div className="flex gap-2 overflow-x-auto p-3" aria-label="Product photos">
+                {photos.map((url, i) => (
+                  <button key={url} type="button" onClick={() => setSelected({ id: product.id, index: i })} aria-label={"Show photo " + (i + 1)} aria-pressed={i === index}
+                    className="h-14 w-14 shrink-0 overflow-hidden border-2"
+                    style={{ borderColor: i === index ? "var(--brand-primary)" : "transparent", borderRadius: "var(--brand-radius)" }}>
+                    <ProductImage src={url} category={product.category} className="h-full w-full object-cover" />
+                  </button>
+                ))}
+              </div>
+            ) : null}
           </div>
 
-          <div className="flex flex-col p-6 sm:p-8">
+          <div className="min-w-0 flex flex-col p-5 sm:p-8 [overflow-wrap:anywhere]">
             <p className="eyebrow">{product.brand || product.category}</p>
             <DialogTitle className="mt-3 text-2xl font-medium leading-tight" style={{ color: "var(--brand-ink)" }}>
               {product.name}
@@ -40,7 +59,7 @@ export default function ProductDetailDialog({ product, open, onOpenChange }) {
             </div>
 
             {product.description ? (
-              <p className="mt-5 text-sm leading-relaxed" style={{ color: "var(--brand-muted)" }}>
+              <p className="mt-5 whitespace-pre-line text-sm leading-relaxed" style={{ color: "var(--brand-muted)" }}>
                 {product.description}
               </p>
             ) : null}
@@ -76,7 +95,9 @@ export default function ProductDetailDialog({ product, open, onOpenChange }) {
                 >
                   Call to check availability
                 </a>
-              ) : null}
+              ) : (
+                <Link to="/contact" className="btn-brand mt-5 w-full">Ask about this product</Link>
+              )}
             </div>
           </div>
         </div>

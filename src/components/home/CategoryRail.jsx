@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Image } from "@/components/ui/image";
+import ProductImage from "@/components/site/ProductImage";
 import { ArrowUpRight } from "lucide-react";
 import { categoryImage } from "@/lib/defaultMedia";
 
@@ -14,26 +14,27 @@ export default function CategoryRail({ categories }) {
           to="/products"
           search={{ category: category.slug || category.name }}
           className="group relative block overflow-hidden"
-          style={{ backgroundColor: "var(--brand-surface)" }}
+          style={{ backgroundColor: "var(--brand-surface)", borderRadius: "var(--brand-radius)" }}
         >
-          <div className="relative aspect-[4/5] w-full overflow-hidden">
-            <Image
+          <div className="relative aspect-square w-full overflow-hidden sm:aspect-[4/5]">
+            <ProductImage
               src={category.image_url || categoryImage(category.name)}
-              alt={category.name}
-              className="h-full w-full object-cover opacity-70 transition-all duration-[900ms] group-hover:scale-[1.05] group-hover:opacity-90"
-              fittingType="fill"
+              category={category.name}
+              alt=""
+              loading="lazy"
+              className="h-full w-full object-cover opacity-80 transition-all duration-500 motion-safe:group-hover:scale-105"
             />
             <div
               className="absolute inset-0"
               style={{ background: "linear-gradient(to top, rgba(5,5,5,0.92) 8%, rgba(5,5,5,0.15) 62%)" }}
             />
             <div className="absolute inset-x-0 bottom-0 p-4">
-              <p className="text-[13px] font-medium leading-tight" style={{ color: "var(--brand-ink)" }}>
+              <p className="line-clamp-2 break-words text-sm font-medium leading-tight text-white">
                 {category.name}
               </p>
               <div className="mt-2 flex items-center justify-between">
-                <span className="font-mono text-[9px] uppercase" style={{ letterSpacing: "0.16em", color: "var(--brand-muted)" }}>
-                  {category.count ? `${category.count} items` : "View"}
+                <span className="font-mono text-[10px] uppercase" style={{ letterSpacing: "0.12em", color: "#d4d4d8" }}>
+                  {category.count ? `${category.count} ${category.count === 1 ? "item" : "items"}` : "View"}
                 </span>
                 <ArrowUpRight
                   size={13}

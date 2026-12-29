@@ -7,7 +7,7 @@ export default function PromoBanner() {
   if (!site.banner_visible || !site.banner_text) return null;
 
   return (
-    <section className="px-6 py-6 lg:px-10">
+    <section className="px-4 py-6 sm:px-6 lg:px-10">
       <div className="mx-auto max-w-[1400px]">
         <div
           className="flex flex-col items-start justify-between gap-5 px-6 py-6 sm:flex-row sm:items-center sm:px-8"

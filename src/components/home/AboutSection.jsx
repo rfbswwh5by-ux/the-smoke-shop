@@ -9,7 +9,7 @@ export default function AboutSection() {
   const paragraphs = String(site.about_body || "").split("\n").filter(Boolean);
 
   return (
-    <section className="px-6 py-20 lg:px-10 lg:py-28">
+    <section className="px-4 py-12 sm:px-6 sm:py-20 lg:px-10 lg:py-28">
       <div className="mx-auto max-w-[1400px]">
         <SectionLabel>The shop</SectionLabel>
         <div className="mt-12 grid gap-12 lg:grid-cols-2 lg:gap-20">

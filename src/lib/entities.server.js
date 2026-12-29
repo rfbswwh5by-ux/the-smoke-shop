@@ -77,6 +77,13 @@ function makeEntity(entity) {
       const sql = await getSql();
       const w = where(entity, query, []);
       const params = [...w.params, limitOf(options)];
+      if (options?.all === true) {
+        const rows = await sql.query(
+          `SELECT * FROM records WHERE ${w.sql} ORDER BY ${orderBy(options?.sort)}, id ASC`,
+          w.params
+        );
+        return { items: rows.map(toRecord) };
+      }
       const rows = await sql.query(
         `SELECT * FROM records WHERE ${w.sql} ORDER BY ${orderBy(options?.sort)} LIMIT $${params.length}`,
         params
@@ -156,6 +163,67 @@ function makeEntity(entity) {
     },
   };
   return api;
+}
+
+// Product pages are filtered, searched and counted in Postgres. Only the
+// requested page is sent to the browser, regardless of the catalog size.
+export async function productPage(options = {}, { publicOnly = false, pageSize = 24 } = {}) {
+  const sql = await getSql();
+  const params = [];
+  const bind = (value) => {
+    params.push(value);
+    return `$${params.length}`;
+  };
+  const parts = ["entity = 'Product'"];
+  const truthy = (key) =>
+    `COALESCE(data->'${key}', 'null'::jsonb) NOT IN ('null'::jsonb, 'false'::jsonb, '0'::jsonb, '""'::jsonb)`;
+
+  if (publicOnly) parts.push(`data @> '{"is_visible":true}'::jsonb`);
+  else if (options.filter === "published") parts.push(truthy("is_visible"));
+  else if (options.filter === "hidden") parts.push(`NOT (${truthy("is_visible")})`);
+  else if (options.filter === "featured") parts.push(truthy("is_featured"));
+
+  if (typeof options.category === "string") {
+    parts.push(`data->>'category' = ${bind(options.category.split(String.fromCharCode(0)).join(""))}`);
+  }
+  const term = typeof options.query === "string"
+    ? options.query.split(String.fromCharCode(0)).join("").trim().toLowerCase().slice(0, 400)
+    : "";
+  if (term) {
+    const p = bind(term);
+    parts.push(`(${["name", "brand", "category", "sku"].map((key) => `strpos(lower(COALESCE(data->>'${key}', '')), ${p}) > 0`).join(" OR ")})`);
+  }
+  const condition = parts.join(" AND ");
+  const requested = Number(options.page);
+  let page = Number.isSafeInteger(requested) && requested > 0 ? requested : 1;
+  const order = `${orderBy("sort_order")}, id ASC`;
+  const fetchPage = (n) => sql.query(
+    `SELECT * FROM records WHERE ${condition} ORDER BY ${order} LIMIT $${params.length + 1} OFFSET $${params.length + 2}`,
+    [...params, pageSize, (n - 1) * pageSize]
+  );
+  const [counts, firstRows] = await Promise.all([
+    sql.query(`SELECT count(*)::int AS n FROM records WHERE ${condition}`, params),
+    fetchPage(page),
+  ]);
+  const total = Number(counts[0]?.n || 0);
+  const pages = Math.max(1, Math.ceil(total / pageSize));
+  let rows = firstRows;
+  if (page > pages) {
+    page = pages;
+    rows = await fetchPage(page);
+  }
+  return { products: rows.map(toRecord), total, page, pages, pageSize };
+}
+
+export async function publicCategoryCounts() {
+  const sql = await getSql();
+  const rows = await sql.query(
+    `SELECT data->>'category' AS category, count(*)::int AS n
+     FROM records WHERE entity = 'Product' AND data @> '{"is_visible":true}'::jsonb
+     GROUP BY data->>'category'`,
+    []
+  );
+  return new Map(rows.map((row) => [row.category, Number(row.n)]));
 }
 
 const cache = new Map();

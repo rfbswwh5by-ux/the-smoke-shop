@@ -54,8 +54,8 @@ function ContactPage() {
         description="Questions about a device, a coil, or whether we have something in stock? Send a note or call during store hours. This form is for questions only — no orders, no online sales."
       />
 
-      <section className="px-6 py-16 lg:px-10 lg:py-20">
-        <div className="mx-auto grid max-w-[1400px] gap-14 lg:grid-cols-[1fr_1fr] lg:gap-20">
+      <section className="px-4 py-10 sm:px-6 sm:py-16 lg:px-10 lg:py-20">
+        <div className="mx-auto grid max-w-[1400px] gap-10 lg:grid-cols-[1fr_1fr] lg:gap-20">
           <div>
             {sent ? (
               <div
@@ -72,19 +72,19 @@ function ContactPage() {
                 </button>
               </div>
             ) : (
-            <form onSubmit={submit} className="space-y-4">
+            <form onSubmit={submit} className="surface-card space-y-5 p-5 sm:p-7" style={{ borderRadius: "var(--brand-radius)" }}>
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
                   <label htmlFor="name" className="font-mono text-[10px] uppercase" style={{ letterSpacing: "0.16em", color: "var(--brand-muted)" }}>
                     Name
                   </label>
-                  <input id="name" value={form.name} onChange={update("name")} className="field mt-2" required maxLength={120} />
+                  <input id="name" autoComplete="name" value={form.name} onChange={update("name")} className="field mt-2" required maxLength={120} />
                 </div>
                 <div>
                   <label htmlFor="phone" className="font-mono text-[10px] uppercase" style={{ letterSpacing: "0.16em", color: "var(--brand-muted)" }}>
                     Phone (optional)
                   </label>
-                  <input id="phone" value={form.phone} onChange={update("phone")} className="field mt-2" maxLength={60} />
+                  <input id="phone" type="tel" autoComplete="tel" value={form.phone} onChange={update("phone")} className="field mt-2" maxLength={60} />
                 </div>
               </div>
 
@@ -92,7 +92,7 @@ function ContactPage() {
                 <label htmlFor="email" className="font-mono text-[10px] uppercase" style={{ letterSpacing: "0.16em", color: "var(--brand-muted)" }}>
                   Email
                 </label>
-                <input id="email" type="email" value={form.email} onChange={update("email")} className="field mt-2" maxLength={160} />
+                <input id="email" type="email" autoComplete="email" value={form.email} onChange={update("email")} className="field mt-2" maxLength={160} />
               </div>
 
               <div>
@@ -140,7 +140,7 @@ function ContactPage() {
           )}
           </div>
 
-          <div className="space-y-10">
+          <div className="min-w-0 space-y-10 [overflow-wrap:anywhere]">
             <div>
               <p className="eyebrow">Direct</p>
               <ul className="mt-5 space-y-4 text-sm" style={{ color: "var(--brand-muted)" }}>
@@ -172,7 +172,7 @@ function ContactPage() {
               </div>
             </div>
 
-            <MapEmbed className="h-[280px] w-full" />
+            <MapEmbed className="h-[320px] w-full" />
           </div>
         </div>
       </section>

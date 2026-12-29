@@ -18,7 +18,7 @@ function HomepageEditorPage() {
   const [products, setProducts] = useState([]);
 
   useEffect(() => {
-    api("listProducts").then((res) => setProducts(res?.ok ? res.products : []));
+    api("listProducts", { homepage: true }).then((res) => setProducts(res?.ok ? res.products : []));
   }, [api]);
 
   const toggleFeatured = async (product) => {

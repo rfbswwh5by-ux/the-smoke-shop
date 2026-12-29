@@ -27,10 +27,10 @@ function HomePage() {
       <Hero />
 
       {site.show_categories ? (
-        <section className="px-6 py-20 lg:px-10 lg:py-24">
+        <section className="px-4 py-12 sm:px-6 sm:py-20 lg:px-10 lg:py-24">
           <div className="mx-auto max-w-[1400px]">
             <SectionLabel>Browse by category</SectionLabel>
-            <div className="mt-10">
+            <div className="mt-6 sm:mt-10">
               <CategoryRail categories={categories} />
             </div>
           </div>

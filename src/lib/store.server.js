@@ -1,5 +1,7 @@
 // Server-only store logic. Every administrative mutation runs here, after the
 // access-code session has been validated, using the service-role client.
+import { productPage, publicCategoryCounts } from "@/lib/entities.server";
+
 import {
   buildCredential,
   clearAllAttempts,
@@ -102,12 +104,51 @@ export async function getPublicSettings(base44) {
 }
 
 // Public catalog: only visible products and categories, in display order.
-export async function getPublicCatalog(base44) {
-  const [productPage, categoryPage] = await Promise.all([
-    base44.entities.Product.filter({ is_visible: true }, { limit: 300, sort: "sort_order" }),
-    base44.entities.ProductCategory.filter({ is_visible: true }, { limit: 100, sort: "sort_order" }),
-  ]);
-  return { products: items(productPage), categories: items(categoryPage) };
+export async function getPublicCatalog(base44, options) {
+  // Keep the previous bounded response for browser tabs opened before this update.
+  if (!options) {
+    const [products, categories] = await Promise.all([
+      base44.entities.Product.filter({ is_visible: true }, { limit: 300, sort: "sort_order" }),
+      base44.entities.ProductCategory.filter({ is_visible: true }, { limit: 100, sort: "sort_order" }),
+    ]);
+    return { products: items(products), categories: items(categories) };
+  }
+  const categoryPromise = base44.entities.ProductCategory.filter(
+    { is_visible: true },
+    { all: true, sort: "sort_order" }
+  );
+  if (options.view === "home") {
+    const [categoryPage, featured, counts] = await Promise.all([
+      categoryPromise,
+      base44.entities.Product.filter(
+        { is_visible: true, is_featured: true },
+        { limit: 8, sort: "sort_order" }
+      ),
+      publicCategoryCounts(),
+    ]);
+    return {
+      products: items(featured),
+      categories: items(categoryPage).map((category) => ({ ...category, count: counts.get(category.name) || 0 })),
+    };
+  }
+  let categories;
+  let result;
+  if (typeof options.category === "string" && options.category) {
+    categories = items(await categoryPromise);
+    const selected = categories.find((item) => item.slug === options.category || item.name === options.category);
+    result = await productPage(
+      { page: options.page, query: options.query, ...(selected ? { category: selected.name } : {}) },
+      { publicOnly: true, pageSize: 24 }
+    );
+  } else {
+    const [categoryPage, products] = await Promise.all([
+      categoryPromise,
+      productPage({ page: options.page, query: options.query }, { publicOnly: true, pageSize: 24 }),
+    ]);
+    categories = items(categoryPage);
+    result = products;
+  }
+  return { ...result, categories };
 }
 
 export async function getPublicFaqs(base44) {
@@ -186,10 +227,14 @@ function sanitizeProduct(values) {
   const availability = AVAILABILITY.includes(values?.availability) ? values.availability : "in_stock";
   return {
     name: str(values?.name, 160),
+    ...(values?.sku !== undefined ? { sku: str(values.sku, 80).trim() } : {}),
     brand: str(values?.brand, 120),
     category: str(values?.category, 120),
     description: str(values?.description, 4000),
     image_url: str(values?.image_url, 1000),
+    ...(Array.isArray(values?.images)
+      ? { images: [...new Set(values.images.filter((url) => typeof url === "string" && url).map((url) => str(url, 1000)))].filter((url) => url !== str(values?.image_url, 1000)).slice(0, 7) }
+      : {}),
     price_display: str(values?.price_display, 40),
     availability,
     specs: Array.isArray(values?.specs)
@@ -405,6 +450,12 @@ async function authedAction(sr, session, action, payload) {
     }
 
     case "listProducts":
+      if (payload?.homepage === true) {
+        return { ok: true, products: items(await sr.entities.Product.list({ limit: 12, sort: "sort_order" })) };
+      }
+      if (payload?.paginated === true) {
+        return { ok: true, ...(await productPage(payload, { pageSize: 50 })) };
+      }
       return { ok: true, products: items(await sr.entities.Product.list({ limit: 500, sort: "sort_order" })) };
     case "saveProduct": {
       const values = sanitizeProduct(payload);
@@ -416,6 +467,34 @@ async function authedAction(sr, session, action, payload) {
       const saved = await sr.entities.Product.create(values);
       return { ok: true, product: saved };
     }
+    case "bulkProducts": {
+      const ids = Array.isArray(payload?.ids) ? [...new Set(payload.ids)] : [];
+      if (!ids.length || ids.length > 100 || ids.some((id) => typeof id !== "string" || !id || id.length > 100)) {
+        return { ok: false, error: "Select between 1 and 100 products." };
+      }
+      const query = { id: { $in: ids } };
+      if (payload.operation === "delete") {
+        const result = await sr.entities.Product.deleteMany(query);
+        return { ok: true, count: result.deleted };
+      }
+      let patch;
+      if (payload.operation === "show") patch = { is_visible: true };
+      else if (payload.operation === "hide") patch = { is_visible: false };
+      else if (payload.operation === "category") {
+        if (typeof payload.category !== "string" || payload.category.length > 120) {
+          return { ok: false, error: "Choose a category." };
+        }
+        if (payload.category) {
+          const found = await sr.entities.ProductCategory.filter({ name: payload.category }, { limit: 1 });
+          if (!items(found).length) return { ok: false, error: "That category no longer exists." };
+        }
+        patch = { category: payload.category };
+      } else {
+        return { ok: false, error: "Choose an action for the selected products." };
+      }
+      const result = await sr.entities.Product.updateMany(query, { $set: patch });
+      return { ok: true, count: result.updated };
+    }
     case "deleteProduct": {
       if (!payload?.id) return { ok: false, error: "Missing product." };
       await sr.entities.Product.delete(payload.id);
@@ -423,7 +502,7 @@ async function authedAction(sr, session, action, payload) {
     }
 
     case "listCategories":
-      return { ok: true, categories: items(await sr.entities.ProductCategory.list({ limit: 200, sort: "sort_order" })) };
+      return { ok: true, categories: items(await sr.entities.ProductCategory.list({ all: true, sort: "sort_order" })) };
     case "saveCategory": {
       const values = sanitizeCategory(payload);
       if (!values.name) return { ok: false, error: "A category name is required." };

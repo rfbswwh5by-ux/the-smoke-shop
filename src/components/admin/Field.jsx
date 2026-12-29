@@ -1,9 +1,10 @@
-export default function Field({ label, hint, children, className = "" }) {
+export default function Field({ label, hint, children, className = "", htmlFor }) {
+  const Label = htmlFor ? "label" : "span";
   return (
     <div className={className}>
-      <span className="mb-2 block font-mono text-[10px] uppercase" style={{ letterSpacing: "0.16em", color: "var(--brand-muted)" }}>
+      <Label htmlFor={htmlFor} className="mb-2 block font-mono text-[10px] uppercase" style={{ letterSpacing: "0.16em", color: "var(--brand-muted)" }}>
         {label}
-      </span>
+      </Label>
       {children}
       {hint ? (
         <span className="mt-1.5 block text-[11px] leading-relaxed" style={{ color: "var(--brand-muted)" }}>

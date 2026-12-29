@@ -10,7 +10,7 @@ export default function LocationBlock() {
   const site = useSite();
 
   return (
-    <section className="px-6 py-20 lg:px-10 lg:py-28" style={{ backgroundColor: "var(--brand-surface)" }}>
+    <section className="px-4 py-12 sm:px-6 sm:py-20 lg:px-10 lg:py-28" style={{ backgroundColor: "var(--brand-surface)" }}>
       <div className="mx-auto max-w-[1400px]">
         <SectionLabel>Find us</SectionLabel>
         <div className="mt-12 grid gap-12 lg:grid-cols-[1.15fr_1fr] lg:gap-16">

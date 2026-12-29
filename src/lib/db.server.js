@@ -32,6 +32,12 @@ const BOOTSTRAP_STATEMENTS = [
     PRIMARY KEY (entity, id)
   )`,
   `CREATE INDEX IF NOT EXISTS records_data_gin ON records USING gin (data jsonb_path_ops)`,
+  `CREATE INDEX IF NOT EXISTS records_product_order ON records (
+    (CASE WHEN jsonb_typeof(data->'sort_order') = 'number' THEN (data->>'sort_order')::double precision END) ASC NULLS LAST,
+    (data->>'sort_order') ASC NULLS LAST,
+    created_date ASC,
+    id ASC
+  ) WHERE entity = 'Product'`,
 ];
 
 // "Already exists" races that can still slip through (for example from an

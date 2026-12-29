@@ -6,7 +6,7 @@ const MAX_EDGE = 2400;
 
 // Large photos are scaled down in the browser before upload (server uploads
 // are limited to ~4 MB on Vercel). GIFs and SVGs are sent as they are.
-async function shrinkImage(file) {
+export async function shrinkImage(file) {
   if (/image\/(gif|svg)/.test(file.type) || typeof createImageBitmap !== "function") return file;
   try {
     const bitmap = await createImageBitmap(file);

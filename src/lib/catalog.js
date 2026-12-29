@@ -18,31 +18,48 @@ function withFallbackImage(product) {
   return { ...product, image_url: product.image_url || categoryImage(product.category) };
 }
 
-export function useCatalog() {
-  const [state, setState] = useState({ products: [], categories: [], loading: true });
+export function useCatalog(options = null) {
+  const [state, setState] = useState({ products: [], categories: [], loading: true, total: 0, page: 1, pages: 1 });
+  const [attempt, setAttempt] = useState(0);
+  const key = JSON.stringify(options || { view: "home" });
 
   useEffect(() => {
     let alive = true;
-    getCatalog()
-      .then((catalog) => {
-        if (!alive) return;
-        const products = (catalog?.products || []).map(withFallbackImage);
-        const categories = (catalog?.categories || []).map((category) => ({
-          ...category,
-          image_url: category.image_url || categoryImage(category.name),
-          count: products.filter((product) => product.category === category.name).length,
-        }));
-        setState({ products, categories, loading: false });
-      })
-      .catch(() => {
-        if (alive) setState({ products: [], categories: [], loading: false });
-      });
+    const data = JSON.parse(key);
+    setState((prev) => ({ ...prev, loading: true, error: false }));
+    const timer = setTimeout(() => {
+      getCatalog({ data })
+        .then((catalog) => {
+          if (!alive) return;
+          if (catalog?.error) throw new Error("Could not load products.");
+          const products = (catalog?.products || []).map(withFallbackImage);
+          const categories = (catalog?.categories || []).map((category) => ({
+            ...category,
+            image_url: category.image_url || categoryImage(category.name),
+          }));
+          setState({
+            products,
+            categories,
+            loading: false,
+            total: catalog?.total || 0,
+            page: catalog?.page || 1,
+            pages: catalog?.pages || 1,
+          });
+        })
+        .catch(() => {
+          if (alive) setState((prev) => ({
+            products: [], categories: prev.categories, loading: false,
+            total: 0, page: 1, pages: 1, error: true,
+          }));
+        });
+    }, data.query ? 250 : 0);
     return () => {
       alive = false;
+      clearTimeout(timer);
     };
-  }, []);
+  }, [key, attempt]);
 
-  return state;
+  return { ...state, retry: () => setAttempt((n) => n + 1) };
 }
 
 export function useFaqs() {

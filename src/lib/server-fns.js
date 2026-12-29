@@ -19,12 +19,21 @@ export const getSiteSettings = createServerFn({ method: "GET" }).handler(async (
   });
 });
 
-export const getCatalog = createServerFn({ method: "GET" }).handler(async ({ context }) => {
-  return getPublicCatalog(context.getBase44()).catch((error) => {
-    console.error("getCatalog failed:", error?.message || error);
-    return { products: [], categories: [] };
+const catalogSchema = z.object({
+  view: z.enum(["home", "products"]),
+  page: z.number().int().positive().max(Number.MAX_SAFE_INTEGER).optional(),
+  query: z.string().max(1000).optional(),
+  category: z.string().max(1000).optional(),
+}).optional();
+
+export const getCatalog = createServerFn({ method: "GET" })
+  .validator(catalogSchema)
+  .handler(async ({ data, context }) => {
+    return getPublicCatalog(context.getBase44(), data).catch((error) => {
+      console.error("getCatalog failed:", error?.message || error);
+      return { products: [], categories: [], error: true };
+    });
   });
-});
 
 export const getFaqs = createServerFn({ method: "GET" }).handler(async ({ context }) => {
   return getPublicFaqs(context.getBase44()).catch((error) => {

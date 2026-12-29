@@ -13,7 +13,7 @@ export default function Logo({ onDark = true, className = "" }) {
         <Image
           src={site.logo_url}
           alt={`${site.business_name} logo`}
-          className={`${size} w-auto object-contain`}
+          className={`${size} w-auto max-w-[180px] object-contain`}
           fittingType="fit"
         />
       </span>
@@ -21,14 +21,14 @@ export default function Logo({ onDark = true, className = "" }) {
   }
 
   return (
-    <span className={`flex items-center gap-2.5 ${className}`}>
+    <span className={`flex min-w-0 items-center gap-2.5 ${className}`}>
       <span
         aria-hidden="true"
-        className="block h-2.5 w-2.5 rotate-45"
+        className="block h-2.5 w-2.5 shrink-0 rotate-45"
         style={{ backgroundColor: "var(--brand-primary)" }}
       />
       <span
-        className="font-heading text-[15px] font-semibold uppercase leading-none"
+        className="line-clamp-2 break-words font-heading text-[15px] font-semibold uppercase leading-tight"
         style={{ letterSpacing: "0.14em", color: onDark ? "var(--brand-ink)" : "var(--brand-bg)" }}
       >
         {site.business_name}

@@ -8,7 +8,7 @@ export default function FeaturedProducts({ products, onOpen }) {
   if (!products?.length) return null;
 
   return (
-    <section className="px-6 py-20 lg:px-10 lg:py-24">
+    <section className="px-4 py-12 sm:px-6 sm:py-20 lg:px-10 lg:py-24">
       <div className="mx-auto max-w-[1400px]">
         <SectionLabel>On the shelf</SectionLabel>
         <div className="mt-10 flex flex-wrap items-end justify-between gap-6">
@@ -25,9 +25,9 @@ export default function FeaturedProducts({ products, onOpen }) {
           </Link>
         </div>
 
-        <div className="mt-10 grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 lg:grid-cols-4">
+        <div className="mt-8 grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-4">
           {products.map((product, index) => (
-            <Reveal key={product.id} delay={Math.min(index * 0.05, 0.25)}>
+            <Reveal className="h-full min-w-0" key={product.id} delay={Math.min(index * 0.05, 0.25)}>
               <ProductCard product={product} onOpen={onOpen} />
             </Reveal>
           ))}

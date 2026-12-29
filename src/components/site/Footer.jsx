@@ -15,10 +15,10 @@ export default function Footer() {
 
   return (
     <footer
-      className="mt-24 border-t"
+      className="mt-16 border-t sm:mt-24"
       style={{ borderColor: "color-mix(in srgb, var(--brand-ink) 10%, transparent)", backgroundColor: "var(--brand-surface)" }}
     >
-      <div className="mx-auto grid max-w-[1400px] gap-12 px-6 py-16 md:grid-cols-2 lg:grid-cols-4 lg:px-10 lg:py-20">
+      <div className="mx-auto grid max-w-[1400px] gap-10 px-4 py-12 sm:grid-cols-2 sm:px-6 sm:py-16 lg:grid-cols-4 lg:px-10 lg:py-20 [overflow-wrap:anywhere]">
         <div>
           <Logo />
           <p className="mt-5 max-w-xs text-sm leading-relaxed" style={{ color: "var(--brand-muted)" }}>
@@ -98,7 +98,7 @@ export default function Footer() {
             {site.hours.slice(0, 7).map((entry) => (
               <li key={entry.day} className="flex justify-between gap-3">
                 <span style={{ color: "var(--brand-muted)" }}>{entry.day}</span>
-                <span className="font-mono text-[11px]" style={{ color: "var(--brand-ink)" }}>
+                <span className="text-right font-mono text-[11px]" style={{ color: "var(--brand-ink)" }}>
                   {entry.hours}
                 </span>
               </li>

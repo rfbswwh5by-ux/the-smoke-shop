@@ -42,13 +42,13 @@ export default function Header() {
       <header
         className="fixed inset-x-0 top-0 z-40 transition-all duration-500"
         style={{
-          backgroundColor: scrolled ? "color-mix(in srgb, var(--brand-bg) 82%, transparent)" : "transparent",
+          background: scrolled || pathname !== "/" ? "color-mix(in srgb, var(--brand-bg) 94%, transparent)" : "linear-gradient(to bottom, color-mix(in srgb, var(--brand-bg) 85%, transparent), transparent)",
           backdropFilter: scrolled ? "blur(18px) saturate(140%)" : "none",
           borderBottom: `1px solid ${scrolled ? "color-mix(in srgb, var(--brand-ink) 10%, transparent)" : "transparent"}`,
         }}
       >
-        <div className="mx-auto flex h-[72px] max-w-[1400px] items-center justify-between px-6 lg:px-10">
-          <Link to="/" aria-label={site.business_name}>
+        <div className="mx-auto flex h-[72px] max-w-[1400px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-10">
+          <Link to="/" aria-label={site.business_name} className="min-w-0">
             <Logo />
           </Link>
 
@@ -71,7 +71,7 @@ export default function Header() {
             ))}
           </nav>
 
-          <div className="flex items-center gap-3">
+          <div className="flex shrink-0 items-center gap-3">
             {site.phone ? (
               <a
                 href={`tel:${String(site.phone).replace(/[^\d+]/g, "")}`}
@@ -99,10 +99,10 @@ export default function Header() {
       </header>
 
       {open ? (
-        <div className="fixed inset-0 z-50 lg:hidden" style={{ backgroundColor: "var(--brand-bg)" }}>
+        <div className="fixed inset-0 z-50 overflow-y-auto pb-8 lg:hidden" style={{ backgroundColor: "var(--brand-bg)" }}>
           <div className="flex h-[72px] items-center justify-between px-6">
             <Logo />
-            <button type="button" onClick={() => setOpen(false)} aria-label="Close menu" style={{ color: "var(--brand-ink)" }}>
+            <button type="button" onClick={() => setOpen(false)} aria-label="Close menu" className="flex h-10 w-10 items-center justify-center" style={{ color: "var(--brand-ink)" }}>
               <X size={24} strokeWidth={1.5} />
             </button>
           </div>
